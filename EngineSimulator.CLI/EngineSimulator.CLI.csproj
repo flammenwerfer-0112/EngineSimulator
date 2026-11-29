@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EngineSimulator.Domain\EngineSimulator.Domain.csproj" />
+    <ProjectReference Include="..\EngineSimulator.Persistence\EngineSimulator.Persistence.csproj" />
+    <ProjectReference Include="..\EngineSimulator.Simulation\EngineSimulator.Simulation.csproj" />
+  </ItemGroup>
+
+</Project>

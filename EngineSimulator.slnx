@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="EngineSimulator.CLI/EngineSimulator.CLI.csproj" Id="9a6eed90-7e4b-4137-b3dd-a31684d9125a" />
+  <Project Path="EngineSimulator.Desktop/EngineSimulator.Desktop.csproj" />
+  <Project Path="EngineSimulator.Domain/EngineSimulator.Domain.csproj" />
+  <Project Path="EngineSimulator.Persistence/EngineSimulator.Persistence.csproj" />
+  <Project Path="EngineSimulator.Simulation/EngineSimulator.Simulation.csproj" />
+  <Project Path="EngineSimulator.Tests/EngineSimulator.Tests.csproj" />
+</Solution>
