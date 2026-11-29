@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  windows:
+    name: Windows (Full Solution)
+    runs-on: windows-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+          dotnet-quality: 'ga'
+
+      - name: Restore solution
+        run: dotnet restore EngineSimulator.slnx
+
+      - name: Build solution
+        run: dotnet build EngineSimulator.slnx --configuration Release --no-restore --verbosity minimal
+
+      - name: Run tests
+        run: dotnet test --solution EngineSimulator.slnx --configuration Release --no-build
+
+  linux:
+    name: Linux (CLI & Tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+          dotnet-quality: 'ga'
+
+      - name: Restore CLI and tests
+        run: |
+          dotnet restore EngineSimulator.CLI/EngineSimulator.CLI.csproj
+          dotnet restore EngineSimulator.Tests/EngineSimulator.Tests.csproj
+
+      - name: Build CLI and tests
+        run: |
+          dotnet build EngineSimulator.CLI/EngineSimulator.CLI.csproj --configuration Release --no-restore --verbosity minimal
+          dotnet build EngineSimulator.Tests/EngineSimulator.Tests.csproj --configuration Release --no-restore --verbosity minimal
+
+      - name: Run tests
+        run: dotnet test --project EngineSimulator.Tests/EngineSimulator.Tests.csproj --configuration Release --no-build
