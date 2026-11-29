@@ -28,9 +28,13 @@ public static class DisplacementCalculator
     {
         ArgumentNullException.ThrowIfNull(geometry);
 
-        double bore = geometry.Unit.ToInches(geometry.Bore);
-        double stroke = geometry.Unit.ToInches(geometry.Stroke);
-        double perCylinder = Math.PI / 4.0 * bore * bore * stroke;
+        // Keep unit conversion and multiplication in range by deferring the powers of two.
+        int boreExponent = Math.ILogB(geometry.Bore);
+        int strokeExponent = Math.ILogB(geometry.Stroke);
+        double scaledBore = geometry.Unit.ToInches(Math.ScaleB(geometry.Bore, -boreExponent));
+        double scaledStroke = geometry.Unit.ToInches(Math.ScaleB(geometry.Stroke, -strokeExponent));
+        double scaledVolume = Math.PI / 4.0 * scaledBore * scaledBore * scaledStroke;
+        double perCylinder = Math.ScaleB(scaledVolume, 2 * boreExponent + strokeExponent);
         RequireRepresentable(perCylinder, nameof(geometry));
 
         return perCylinder;

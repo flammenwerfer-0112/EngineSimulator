@@ -22,6 +22,19 @@ public class CompressionRatioCalculatorTests
         AssertClose(11.995574287564276, ratio);
     }
 
+    [Theory]
+    [InlineData(1e200, 1e-200, 1e200)]
+    [InlineData(1e-200, 1e200, 1e-200)]
+    public void Calculate_HandlesOppositeMagnitudeDimensions(double bore, double stroke, double clearance)
+    {
+        var geometry = new ShortBlockGeometry(bore, stroke, 1, LengthUnit.Inch);
+        var clearanceVolume = new ClearanceVolume(clearance, VolumeUnit.CubicInch);
+
+        double ratio = CompressionRatioCalculator.Calculate(geometry, clearanceVolume);
+
+        AssertClose(1.0 + Math.PI / 4.0, ratio);
+    }
+
     [Fact]
     public void Calculate_UsesPerCylinderVolumeWhenTotalDisplacementWouldOverflow()
     {
