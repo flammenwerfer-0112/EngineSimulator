@@ -20,19 +20,11 @@ internal static class DisplacementCommand
     /// <returns>Process exit code: 0 on success, nonzero on invalid input.</returns>
     public static int Run(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr)
     {
-        if (!TryParseOptions(args, out var options, out var parseError))
+        if (!CommandArguments.TryParseOptions(args, RequiredOptions, out var options, out var parseError) ||
+            !CommandArguments.TryParseNumber(options, "--bore", out double bore, out parseError) ||
+            !CommandArguments.TryParseNumber(options, "--stroke", out double stroke, out parseError))
         {
             return Fail(stderr, parseError);
-        }
-
-        if (!double.TryParse(options["--bore"], NumberStyles.Float, CultureInfo.InvariantCulture, out double bore))
-        {
-            return Fail(stderr, $"--bore must be a number, but got '{options["--bore"]}'.");
-        }
-
-        if (!double.TryParse(options["--stroke"], NumberStyles.Float, CultureInfo.InvariantCulture, out double stroke))
-        {
-            return Fail(stderr, $"--stroke must be a number, but got '{options["--stroke"]}'.");
         }
 
         if (!int.TryParse(options["--cylinders"], NumberStyles.Integer, CultureInfo.InvariantCulture, out int cylinders))
@@ -53,7 +45,7 @@ internal static class DisplacementCommand
         }
         catch (ArgumentException ex)
         {
-            return Fail(stderr, FirstLine(ex.Message));
+            return Fail(stderr, CommandArguments.FirstLine(ex.Message));
         }
 
         stdout.WriteLine($"Per-cylinder displacement: {FormatCubicInches(result.PerCylinderCubicInches)}");
@@ -64,60 +56,5 @@ internal static class DisplacementCommand
     private static string FormatCubicInches(double value) =>
         value.ToString("F2", CultureInfo.InvariantCulture) + " in³";
 
-    private static bool TryParseOptions(
-        IReadOnlyList<string> args, out Dictionary<string, string> options, out string error)
-    {
-        var parsed = new Dictionary<string, string>(StringComparer.Ordinal);
-        options = parsed;
-        error = string.Empty;
-
-        for (int i = 0; i < args.Count; i++)
-        {
-            string name = args[i];
-            if (Array.IndexOf(RequiredOptions, name) < 0)
-            {
-                error = $"Unknown argument '{name}'.";
-                return false;
-            }
-
-            if (options.ContainsKey(name))
-            {
-                error = $"Option '{name}' was specified more than once.";
-                return false;
-            }
-
-            if (i + 1 >= args.Count || args[i + 1].StartsWith("--", StringComparison.Ordinal))
-            {
-                error = $"Option '{name}' requires a value.";
-                return false;
-            }
-
-            options[name] = args[++i];
-        }
-
-        var missing = RequiredOptions.Where(o => !parsed.ContainsKey(o)).ToArray();
-        if (missing.Length > 0)
-        {
-            error = $"Missing required option(s): {string.Join(", ", missing)}.";
-            return false;
-        }
-
-        return true;
-    }
-
-    // ArgumentException.Message appends " (Parameter 'x')" and the actual value on extra lines.
-    private static string FirstLine(string message)
-    {
-        int newline = message.IndexOfAny(['\r', '\n']);
-        string line = newline >= 0 ? message[..newline] : message;
-        int paramSuffix = line.IndexOf(" (Parameter '", StringComparison.Ordinal);
-        return paramSuffix >= 0 ? line[..paramSuffix] : line;
-    }
-
-    private static int Fail(TextWriter stderr, string message)
-    {
-        stderr.WriteLine($"Error: {message}");
-        stderr.WriteLine(Usage);
-        return ExitCodes.InvalidInput;
-    }
+    private static int Fail(TextWriter stderr, string message) => CommandArguments.Fail(stderr, Usage, message);
 }

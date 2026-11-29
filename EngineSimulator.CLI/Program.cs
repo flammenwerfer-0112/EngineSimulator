@@ -17,21 +17,28 @@ internal class Program
         if (args.Length == 0)
         {
             stderr.WriteLine("Error: No command specified.");
-            stderr.WriteLine(DisplacementCommand.Usage);
+            WriteUsage(stderr);
             return ExitCodes.InvalidInput;
         }
 
         return args[0] switch
         {
             DisplacementCommand.Name => DisplacementCommand.Run(args[1..], stdout, stderr),
+            CompressionRatioCommand.Name => CompressionRatioCommand.Run(args[1..], stdout, stderr),
             _ => UnknownCommand(args[0], stderr),
         };
     }
 
     private static int UnknownCommand(string command, TextWriter stderr)
     {
-        stderr.WriteLine($"Error: Unknown command '{command}'. Available commands: {DisplacementCommand.Name}.");
-        stderr.WriteLine(DisplacementCommand.Usage);
+        stderr.WriteLine($"Error: Unknown command '{command}'. Available commands: {DisplacementCommand.Name}, {CompressionRatioCommand.Name}.");
+        WriteUsage(stderr);
         return ExitCodes.InvalidInput;
+    }
+
+    private static void WriteUsage(TextWriter stderr)
+    {
+        stderr.WriteLine(DisplacementCommand.Usage);
+        stderr.WriteLine(CompressionRatioCommand.Usage);
     }
 }

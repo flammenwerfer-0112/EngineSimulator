@@ -17,23 +17,32 @@ public static class DisplacementCalculator
     /// </exception>
     public static DisplacementResult Calculate(ShortBlockGeometry geometry)
     {
-        ArgumentNullException.ThrowIfNull(geometry);
-
-        double bore = geometry.Unit.ToInches(geometry.Bore);
-        double stroke = geometry.Unit.ToInches(geometry.Stroke);
-
-        double perCylinder = Math.PI / 4.0 * bore * bore * stroke;
+        double perCylinder = CalculatePerCylinderCubicInches(geometry);
         double total = perCylinder * geometry.CylinderCount;
-
-        if (!IsRepresentable(perCylinder) || !IsRepresentable(total))
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(geometry),
-                "Calculated displacement is outside the representable range; check the bore and stroke values.");
-        }
+        RequireRepresentable(total, nameof(geometry));
 
         return new DisplacementResult(perCylinder, total);
     }
 
-    private static bool IsRepresentable(double volume) => double.IsFinite(volume) && volume > 0;
+    internal static double CalculatePerCylinderCubicInches(ShortBlockGeometry geometry)
+    {
+        ArgumentNullException.ThrowIfNull(geometry);
+
+        double bore = geometry.Unit.ToInches(geometry.Bore);
+        double stroke = geometry.Unit.ToInches(geometry.Stroke);
+        double perCylinder = Math.PI / 4.0 * bore * bore * stroke;
+        RequireRepresentable(perCylinder, nameof(geometry));
+
+        return perCylinder;
+    }
+
+    private static void RequireRepresentable(double volume, string paramName)
+    {
+        if (!double.IsFinite(volume) || volume <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                paramName,
+                "Calculated displacement is outside the representable range; check the bore and stroke values.");
+        }
+    }
 }
