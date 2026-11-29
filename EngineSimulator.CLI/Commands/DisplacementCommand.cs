@@ -45,17 +45,16 @@ internal static class DisplacementCommand
             return Fail(stderr, $"Unsupported unit '{options["--unit"]}'. Supported units: in, mm.");
         }
 
-        ShortBlockGeometry geometry;
+        DisplacementResult result;
         try
         {
-            geometry = new ShortBlockGeometry(bore, stroke, cylinders, unit);
+            var geometry = new ShortBlockGeometry(bore, stroke, cylinders, unit);
+            result = DisplacementCalculator.Calculate(geometry);
         }
         catch (ArgumentException ex)
         {
             return Fail(stderr, FirstLine(ex.Message));
         }
-
-        var result = DisplacementCalculator.Calculate(geometry);
 
         stdout.WriteLine($"Per-cylinder displacement: {FormatCubicInches(result.PerCylinderCubicInches)}");
         stdout.WriteLine($"Total displacement: {FormatCubicInches(result.TotalCubicInches)}");

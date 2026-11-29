@@ -45,6 +45,8 @@ public class DisplacementCommandTests
     [InlineData("4", "3.5", "8.5", "in", "--cylinders must be a positive integer")]
     [InlineData("4", "3.5", "eight", "in", "--cylinders must be a positive integer")]
     [InlineData("4", "3.5", "99999999999", "in", "--cylinders must be a positive integer")]
+    [InlineData("1e103", "1e103", "8", "in", "Calculated displacement is outside the representable range")]
+    [InlineData("1e-200", "1e-200", "8", "in", "Calculated displacement is outside the representable range")]
     [InlineData("4", "3.5", "8", "cm", "Unsupported unit 'cm'")]
     [InlineData("4", "3.5", "8", "inches", "Unsupported unit 'inches'")]
     public void InvalidValues_WriteErrorToStderrAndFail(

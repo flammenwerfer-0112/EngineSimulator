@@ -56,6 +56,20 @@ public class DisplacementCalculatorTests
         AssertClose(inches.TotalCubicInches, millimeters.TotalCubicInches);
     }
 
+    [Theory]
+    [InlineData(1e103, 1e103, 8, LengthUnit.Inch)]        // per-cylinder overflows
+    [InlineData(1e200, 1e-200, 8, LengthUnit.Inch)]       // bore² overflows before stroke is applied
+    [InlineData(1e100, 1e100, 2_000_000_000, LengthUnit.Inch)] // per-cylinder fits, total overflows
+    [InlineData(1e-200, 1e-200, 8, LengthUnit.Inch)]     // underflows to zero
+    [InlineData(1.0, double.Epsilon, 8, LengthUnit.Millimeter)] // mm -> in conversion underflows to zero
+    public void Calculate_RejectsUnrepresentableVolumes(double bore, double stroke, int cylinders, LengthUnit unit)
+    {
+        var geometry = new ShortBlockGeometry(bore, stroke, cylinders, unit);
+
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => DisplacementCalculator.Calculate(geometry));
+        Assert.Equal("geometry", ex.ParamName);
+    }
+
     [Fact]
     public void Calculate_RejectsNullGeometry()
     {
