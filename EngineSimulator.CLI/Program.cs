@@ -1,9 +1,36 @@
-﻿namespace EngineSimulator.CLI;
+using System.Text;
+using EngineSimulator.CLI.Commands;
+
+namespace EngineSimulator.CLI;
 
 internal class Program
 {
-    static void Main(string[] args)
+    static int Main(string[] args)
     {
-        Console.WriteLine("Hello, World!");
+        // Output contains "in³"; make sure it is not mangled by a legacy console code page.
+        Console.OutputEncoding = Encoding.UTF8;
+        return Run(args, Console.Out, Console.Error);
+    }
+
+    internal static int Run(string[] args, TextWriter stdout, TextWriter stderr)
+    {
+        if (args.Length == 0)
+        {
+            stderr.WriteLine("Error: No command specified.");
+            stderr.WriteLine(DisplacementCommand.Usage);
+            return ExitCodes.InvalidInput;
+        }
+
+        return args[0] switch
+        {
+            DisplacementCommand.Name => DisplacementCommand.Run(args[1..], stdout, stderr),
+            _ => UnknownCommand(args[0], stderr),
+        };
+    }
+
+    private static int UnknownCommand(string command, TextWriter stderr)
+    {
+        stderr.WriteLine($"Error: Unknown command '{command}'. Available commands: {DisplacementCommand.Name}.");
+        return ExitCodes.InvalidInput;
     }
 }
