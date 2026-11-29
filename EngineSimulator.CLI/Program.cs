@@ -31,6 +31,7 @@ internal class Program
     private static int UnknownCommand(string command, TextWriter stderr)
     {
         stderr.WriteLine($"Error: Unknown command '{command}'. Available commands: {DisplacementCommand.Name}.");
+        stderr.WriteLine(DisplacementCommand.Usage);
         return ExitCodes.InvalidInput;
     }
 }

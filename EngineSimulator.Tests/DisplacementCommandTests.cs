@@ -75,6 +75,7 @@ public class DisplacementCommandTests
         Assert.NotEqual(0, exitCode);
         Assert.Empty(stdout);
         Assert.Contains(expectedError, stderr);
+        Assert.Contains("Usage: displacement", stderr);
     }
 
     private static (int ExitCode, string Stdout, string Stderr) Run(params string[] args)
