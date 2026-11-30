@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\EngineSimulator.Domain\EngineSimulator.Domain.csproj" />
     <ProjectReference Include="..\EngineSimulator.Persistence\EngineSimulator.Persistence.csproj" />
+    <ProjectReference Include="..\EngineSimulator.Simulation\EngineSimulator.Simulation.csproj" />
   </ItemGroup>
 
 </Project>
