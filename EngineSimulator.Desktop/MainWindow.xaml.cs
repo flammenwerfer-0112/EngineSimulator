@@ -49,9 +49,10 @@ public partial class MainWindow : Window
         {
             var field = ex.ParamName switch
             {
+                "bore" => BoreInput,
                 "stroke" => StrokeInput,
                 "cylinderCount" => CylinderCountInput,
-                _ => BoreInput,
+                _ => null,
             };
             ShowError(ex.Message.Split(Environment.NewLine)[0], field);
         }
@@ -63,11 +64,11 @@ public partial class MainWindow : Window
         return volume.ToString(format, CultureInfo.CurrentCulture) + " in³";
     }
 
-    private void ShowError(string message, UIElement field)
+    private void ShowError(string message, UIElement? field)
     {
         ErrorMessage.Text = message;
         ErrorMessage.Visibility = Visibility.Visible;
-        field.Focus();
+        field?.Focus();
     }
 
     private void ClearResult(object sender, RoutedEventArgs e)
