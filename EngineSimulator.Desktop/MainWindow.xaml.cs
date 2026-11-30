@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Automation.Peers;
 using EngineSimulator.Domain;
 using EngineSimulator.Simulation;
 
@@ -69,6 +70,12 @@ public partial class MainWindow : Window
         ErrorMessage.Text = message;
         ErrorMessage.Visibility = Visibility.Visible;
         field?.Focus();
+
+        if (AutomationPeer.ListenerExists(AutomationEvents.LiveRegionChanged))
+        {
+            var peer = UIElementAutomationPeer.CreatePeerForElement(ErrorMessage);
+            peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        }
     }
 
     private void ClearResult(object sender, RoutedEventArgs e)
